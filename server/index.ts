@@ -235,6 +235,41 @@ async function initializeDatabase() {
        WHERE active_session_id IS NOT NULL AND active_session_expires_at IS NULL`,
       [SESSION_IDLE_TIMEOUT_MINUTES]
     );
+    await pool.query(`
+      DO $$
+      DECLARE
+        constraint_name TEXT;
+      BEGIN
+        IF to_regclass('public.jemaah') IS NOT NULL THEN
+          SELECT c.conname INTO constraint_name
+          FROM pg_constraint c
+          WHERE c.conrelid = 'public.jemaah'::regclass
+            AND c.contype = 'c'
+            AND pg_get_constraintdef(c.oid) ILIKE '%pernah_haji%'
+            AND pg_get_constraintdef(c.oid) NOT LIKE '%''SUDAH''%';
+
+          IF constraint_name IS NOT NULL THEN
+            EXECUTE format('ALTER TABLE public.jemaah DROP CONSTRAINT %I', constraint_name);
+          END IF;
+
+          UPDATE public.jemaah
+          SET pernah_haji = UPPER(pernah_haji)
+          WHERE pernah_haji IS NOT NULL AND pernah_haji <> UPPER(pernah_haji);
+
+          ALTER TABLE public.jemaah ALTER COLUMN pernah_haji SET DEFAULT 'BELUM';
+
+          IF NOT EXISTS (
+            SELECT 1 FROM pg_constraint
+            WHERE conrelid = 'public.jemaah'::regclass
+              AND contype = 'c'
+              AND pg_get_constraintdef(oid) LIKE '%''SUDAH''%'
+          ) THEN
+            ALTER TABLE public.jemaah
+              ADD CONSTRAINT jemaah_pernah_haji_check CHECK (pernah_haji IN ('SUDAH', 'BELUM'));
+          END IF;
+        END IF;
+      END $$;
+    `);
     databaseReady = true;
     console.log("Database API siap.");
   } catch (err) {

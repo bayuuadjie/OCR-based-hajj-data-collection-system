@@ -26,18 +26,22 @@ export function normalizeDesa(value: string): string {
 }
 
 const BANKS: Record<string, string> = {
-  bsi: "SYARIAH INDONESIA",
-  "syariah indonesia": "SYARIAH INDONESIA",
+  bsi: "BSI",
+  "syariah indonesia": "BSI",
+  "syariah idn": "BSI",
   bni: "NEGARA INDONESIA",
   bri: "RAKYAT INDONESIA",
   bca: "CENTRAL ASIA",
   btn: "TABUNGAN NEGARA",
   bjb: "BJB",
+  jatim: "BANK JATIM",
   mandiri: "MANDIRI",
-  muamalat: "MUAMALAT",
+  muamalat: "BANK MUAMALAT",
+  "muamalat indonesia": "BANK MUAMALAT",
+  "cimb niaga": "CIMB NIAGA",
 };
 
-/** "bank cimb niaga" / "CIMB NIAGA" -> "CIMB NIAGA" (hapus awalan 'bank', huruf besar). */
+/** "bank syariah indonesia" -> "BSI", "bank muamalat" -> "BANK MUAMALAT", "bank cimb niaga" -> "CIMB NIAGA". */
 export function normalizeBank(value: string): string {
   const rest = value.replace(/\s+/g, " ").trim().replace(/^bank\s+/i, "");
   if (!rest) return "";

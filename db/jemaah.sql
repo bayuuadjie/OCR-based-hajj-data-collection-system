@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS jemaah (
   no_telepon       TEXT,
   tempat_lahir     TEXT,
   tanggal_lahir    DATE,
-  pernah_haji      TEXT NOT NULL DEFAULT 'Belum' CHECK (pernah_haji IN ('Sudah', 'Belum')),
+  pernah_haji      TEXT NOT NULL DEFAULT 'BELUM' CHECK (pernah_haji IN ('SUDAH', 'BELUM')),
   pekerjaan        TEXT,
   pendidikan       TEXT,
   jenis_kelamin    CHAR(1) CHECK (jenis_kelamin IN ('L', 'P')),

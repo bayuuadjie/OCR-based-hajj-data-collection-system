@@ -2,8 +2,8 @@ import "dotenv/config";
 import { randomUUID } from "crypto";
 import { Pool } from "pg";
 
-const BSI = "Bank Syariah Indonesia";
-const MUAMALAT = "Bank Muamalat";
+const BSI = "BSI";
+const MUAMALAT = "BANK MUAMALAT";
 
 type Row = [
   string, // nama_lengkap
@@ -58,7 +58,7 @@ async function main() {
           r[4],
           r[5].toUpperCase(),
           r[6],
-          r[7],
+          r[7].toUpperCase(),
           r[8].toUpperCase(),
           r[9].toUpperCase(),
           r[10],

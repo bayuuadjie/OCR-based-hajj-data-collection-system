@@ -2,6 +2,7 @@ import { Router, Request, Response, NextFunction } from "express";
 import { randomUUID } from "crypto";
 import { pool } from "./db";
 import { verifySessionToken, SESSION_COOKIE_NAME, type SessionPayload } from "../lib/session";
+import { normalizeBank } from "../lib/normalize";
 import { buildJemaahWorkbook, EXPORT_SELECT } from "./exportJemaah";
 
 declare module "express-serve-static-core" {
@@ -70,7 +71,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 /** Susun WHERE dari query string. Dipakai bersama oleh daftar dan ekspor. */
 function buildFilters(query: Request["query"]) {
   const q = String(query.q ?? "").trim();
-  const pernahHaji = String(query.pernahHaji ?? "").trim();
+  const pernahHaji = String(query.pernahHaji ?? "").trim().toUpperCase();
   const kecamatan = String(query.kecamatan ?? "").trim();
   const from = String(query.from ?? "").trim();
   const to = String(query.to ?? "").trim();
@@ -90,7 +91,7 @@ function buildFilters(query: Request["query"]) {
         OR no_porsi ILIKE ${p} OR no_validasi ILIKE ${p})`
     );
   }
-  if (pernahHaji === "Sudah" || pernahHaji === "Belum") {
+  if (pernahHaji === "SUDAH" || pernahHaji === "BELUM") {
     where.push(`pernah_haji = ${push(pernahHaji)}`);
   }
   if (kecamatan) where.push(`kecamatan = ${push(kecamatan)}`);
@@ -223,7 +224,11 @@ router.get("/options", async (_req, res) => {
              WHERE ${column} IS NOT NULL AND trim(${column}) <> ''
              GROUP BY 1`
           );
-          return [key, mergeSpellings(r.rows, prefix)] as const;
+          const rows =
+            key === "namaBank"
+              ? r.rows.map((row) => ({ value: normalizeBank(row.value), total: row.total }))
+              : r.rows;
+          return [key, mergeSpellings(rows, prefix)] as const;
         })
       ),
       pool.query(
@@ -284,6 +289,11 @@ router.get("/export", async (req, res) => {
 // ---- Tambah data jemaah baru (dari form Input Data Baru) ----
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
 const strUpper = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim().toUpperCase() : null);
+const normBankOrNull = (v: unknown) => {
+  const s = str(v);
+  if (!s) return null;
+  return normalizeBank(s) || null;
+};
 
 /** null = kosong, undefined = format salah, selain itu tanggal ISO valid (YYYY-MM-DD). */
 function isoDate(v: unknown): string | null | undefined {
@@ -313,9 +323,9 @@ router.post("/", async (req, res) => {
   if (jenisKelamin && jenisKelamin !== "L" && jenisKelamin !== "P") {
     return res.status(400).json({ message: "Jenis kelamin harus L atau P." });
   }
-  const pernahHaji = str(b.pernahHaji) ?? "Belum";
-  if (pernahHaji !== "Sudah" && pernahHaji !== "Belum") {
-    return res.status(400).json({ message: "Status haji harus Sudah atau Belum." });
+  const pernahHaji = strUpper(b.pernahHaji) ?? "BELUM";
+  if (pernahHaji !== "SUDAH" && pernahHaji !== "BELUM") {
+    return res.status(400).json({ message: "Status haji harus SUDAH atau BELUM." });
   }
 
   const dates: [string, string | null | undefined][] = [
@@ -350,7 +360,7 @@ router.post("/", async (req, res) => {
         strUpper(b.pekerjaan),
         strUpper(b.pendidikan),
         jenisKelamin,
-        strUpper(b.namaBank),
+        normBankOrNull(b.namaBank),
         str(b.noRekening),
         str(b.noValidasi),
         str(b.noPorsi),
@@ -387,9 +397,9 @@ router.patch("/:id", async (req, res) => {
   if (jenisKelamin && jenisKelamin !== "L" && jenisKelamin !== "P") {
     return res.status(400).json({ message: "Jenis kelamin harus L atau P." });
   }
-  const pernahHaji = str(b.pernahHaji) ?? "Belum";
-  if (pernahHaji !== "Sudah" && pernahHaji !== "Belum") {
-    return res.status(400).json({ message: "Status haji harus Sudah atau Belum." });
+  const pernahHaji = strUpper(b.pernahHaji) ?? "BELUM";
+  if (pernahHaji !== "SUDAH" && pernahHaji !== "BELUM") {
+    return res.status(400).json({ message: "Status haji harus SUDAH atau BELUM." });
   }
 
   const dates: [string, string | null | undefined][] = [
@@ -425,7 +435,7 @@ router.patch("/:id", async (req, res) => {
         strUpper(b.pekerjaan),
         strUpper(b.pendidikan),
         jenisKelamin,
-        strUpper(b.namaBank),
+        normBankOrNull(b.namaBank),
         str(b.noRekening),
         str(b.noValidasi),
         str(b.noPorsi),

@@ -75,7 +75,7 @@ const SHEETS: Sheet[] = [
     fields: [
       {
         key: "pernahHaji", label: "Status Haji", kind: "select",
-        options: [{ value: "Belum", label: "Belum" }, { value: "Sudah", label: "Sudah" }],
+        options: [{ value: "BELUM", label: "BELUM" }, { value: "SUDAH", label: "SUDAH" }],
       },
       { key: "noValidasi", label: "Nomor Validasi", inputMode: "numeric" },
       { key: "tanggalValidasi", label: "Tanggal Validasi", kind: "date" },
@@ -103,6 +103,7 @@ const UPPER_FIELDS = new Set<FieldKey>([
   "tempatLahir",
   "kecamatan",
   "namaBank",
+  "pernahHaji",
   "alamat",
   "pendidikan",
   "pekerjaan",
@@ -119,7 +120,7 @@ const noOptions: Record<OptionKey, string[]> = { kecamatan: [], namaBank: [], pe
 const emptyForm: FormState = {
   namaLengkap: "", namaAyah: "", jenisKelamin: "", tempatLahir: "", tanggalLahir: "", kecamatan: "",
   noTelepon: "", noPorsi: "", tanggalPorsi: "", namaBank: "", noRekening: "",
-  pernahHaji: "Belum", noValidasi: "", tanggalValidasi: "",
+  pernahHaji: "BELUM", noValidasi: "", tanggalValidasi: "",
   alamat: "", pendidikan: "", pekerjaan: "",
 };
 
@@ -327,6 +328,7 @@ export default function InputDataPage() {
           alamat: form.alamat.trim().toUpperCase(),
           kecamatan: normalizeKecamatan(form.kecamatan),
           namaBank: normalizeBank(form.namaBank),
+          pernahHaji: form.pernahHaji.trim().toUpperCase() || "BELUM",
           pendidikan: form.pendidikan ? form.pendidikan.trim().toUpperCase() : null,
           pekerjaan: form.pekerjaan ? form.pekerjaan.trim().toUpperCase() : null,
         }),

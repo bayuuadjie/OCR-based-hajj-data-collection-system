@@ -75,8 +75,8 @@ async function buildLaporan(from: string | null, to: string | null): Promise<Lap
 
   const L = `count(*) FILTER (WHERE jenis_kelamin = 'L')::int`;
   const P = `count(*) FILTER (WHERE jenis_kelamin = 'P')::int`;
-  const SUDAH = `count(*) FILTER (WHERE pernah_haji = 'Sudah')::int`;
-  const BELUM = `count(*) FILTER (WHERE pernah_haji = 'Belum')::int`;
+  const SUDAH = `count(*) FILTER (WHERE pernah_haji = 'SUDAH')::int`;
+  const BELUM = `count(*) FILTER (WHERE pernah_haji = 'BELUM')::int`;
 
   const top = async (column: "pendidikan" | "pekerjaan" | "nama_bank"): Promise<CountRow[]> => {
     const r = await pool.query(

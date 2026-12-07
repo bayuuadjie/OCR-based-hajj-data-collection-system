@@ -37,11 +37,15 @@ export default function ComboField({
       ? [...matched.filter((o) => o.toLowerCase().startsWith(query)), ...matched.filter((o) => !o.toLowerCase().startsWith(query))]
       : matched;
     const list: Row[] = sorted.map((text) => ({ kind: "option", text }));
-    if (query && !matchOption(value, options)) list.push({ kind: "new", text: (normalize ? normalize(value) : value.trim().toUpperCase()) });
+    const normalized = normalize ? normalize(value) : value.trim().toUpperCase();
+    if (query && normalized && !matchOption(normalized, options) && !matchOption(value, options)) {
+      list.push({ kind: "new", text: normalized });
+    }
     return list;
   }, [options, query, value, normalize]);
 
-  const tidy = (v: string) => matchOption(v, options) ?? (normalize ? normalize(v) : v.replace(/\s+/g, " ").trim().toUpperCase());
+  const tidy = (v: string) =>
+    normalize ? normalize(v) : matchOption(v, options) ?? v.replace(/\s+/g, " ").trim().toUpperCase();
 
   // Nilai dari luar (mis. hasil OCR) disamakan dengan pilihan yang ada, selama tidak sedang diketik
   useEffect(() => {

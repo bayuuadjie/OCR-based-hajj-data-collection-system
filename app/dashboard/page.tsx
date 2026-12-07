@@ -68,7 +68,7 @@ function toEditForm(jemaah: Jemaah): EditForm {
     noTelepon: jemaah.noTelepon ?? "",
     tempatLahir: jemaah.tempatLahir ?? "",
     tanggalLahir: dateToIso(jemaah.tanggalLahir),
-    pernahHaji: jemaah.pernahHaji ?? "Belum",
+    pernahHaji: (jemaah.pernahHaji ?? "BELUM").toUpperCase(),
     pekerjaan: jemaah.pekerjaan ?? "",
     pendidikan: jemaah.pendidikan ?? "",
     jenisKelamin: jemaah.jenisKelamin ?? "",
@@ -85,7 +85,7 @@ type Filters = { q: string; pernahHaji: string; kecamatan: string; from: string;
 
 const emptyFilters: Filters = { q: "", pernahHaji: "all", kecamatan: "", from: "", to: "" };
 
-const PERNAH_HAJI_OPTIONS = ["Sudah", "Belum"];
+const PERNAH_HAJI_OPTIONS = ["SUDAH", "BELUM"];
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, { credentials: "include", ...init });
@@ -126,7 +126,8 @@ const fieldClass =
 const labelClass = "text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant";
 
 function StatusBadge({ status }: { status: string }) {
-  const isSudah = status === "Sudah";
+  const normalized = status.toUpperCase();
+  const isSudah = normalized === "SUDAH";
   return (
     <span
       className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap shadow-xs ${
@@ -136,7 +137,7 @@ function StatusBadge({ status }: { status: string }) {
       }`}
     >
       <span className={`w-1.5 h-1.5 rounded-full ${isSudah ? "bg-tertiary" : "bg-outline"}`} />
-      {status}
+      {normalized}
     </span>
   );
 }
@@ -921,7 +922,7 @@ function DashboardContent() {
                       <option value="">Pilih...</option>
                       {(key === "jenisKelamin"
                         ? [{ value: "L", label: "Laki-laki" }, { value: "P", label: "Perempuan" }]
-                        : [{ value: "Belum", label: "Belum" }, { value: "Sudah", label: "Sudah" }]
+                        : [{ value: "BELUM", label: "BELUM" }, { value: "SUDAH", label: "SUDAH" }]
                       ).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                     </select>
                   ) : kind === "textarea" ? (

@@ -144,9 +144,9 @@ def norm_gender(value: str) -> str:
 def norm_pernah_haji(value: str) -> str:
     v = (value or "").lower()
     if "belum" in v or "tidak" in v or v.strip() in {"b", "no"}:
-        return "Belum"
+        return "BELUM"
     if "sudah" in v or "pernah" in v or v.strip() in {"s", "ya", "yes"}:
-        return "Sudah"
+        return "SUDAH"
     return ""
 
 
@@ -164,10 +164,11 @@ def norm_kecamatan(value: str) -> str:
 
 
 _BANKS = {
-    "bsi": "Bank Syariah Indonesia", "syariah indonesia": "Bank Syariah Indonesia",
+    "bsi": "BSI", "syariah indonesia": "BSI", "syariah idn": "BSI",
     "bni": "Bank Negara Indonesia", "bri": "Bank Rakyat Indonesia",
     "bca": "Bank Central Asia", "btn": "Bank Tabungan Negara", "bjb": "Bank BJB",
-    "mandiri": "Bank Mandiri", "muamalat": "Bank Muamalat",
+    "mandiri": "Bank Mandiri", "muamalat": "BANK MUAMALAT", "muamalat indonesia": "BANK MUAMALAT",
+    "cimb niaga": "CIMB NIAGA",
 }
 
 
